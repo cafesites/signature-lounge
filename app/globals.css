@@ -1,26 +1,276 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: #0a0705;
+  --color-coal: #130d09;
+  --color-card: #1a120d;
+  --color-card-hi: #241913;
+  --color-gold: #f2b84b;
+  --color-gold-hi: #ffd98a;
+  --color-gold-deep: #d98a1f;
+  --color-cream: #fff3dc;
+  --color-ember: #ff5a36;
+  --color-lime: #c8ff2e;
+  --color-wa: #25d366;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui;
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  color-scheme: dark;
+}
+
+@media (min-width: 1024px) {
+  html {
+    scroll-padding-top: 9rem;
   }
 }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 11.5rem;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ink);
+  color: var(--color-cream);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Film-grain overlay for that tactile, premium feel */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Grain is a full-screen blend layer: skip it on touch devices to keep scrolling at 60fps */
+@media (pointer: coarse), (max-width: 767px) {
+  body::before {
+    display: none;
+  }
+}
+
+/* One consistent, visible keyboard focus ring everywhere */
+:focus-visible {
+  outline: 2px solid var(--color-gold-hi);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--color-gold);
+  color: var(--color-ink);
+}
+
+.text-gold-grad {
+  background: linear-gradient(100deg, var(--color-gold-hi), var(--color-gold) 45%, var(--color-gold-deep));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.glass {
+  background: rgba(16, 11, 8, 0.86);
+  backdrop-filter: blur(10px) saturate(140%); /* lighter blur: near-opaque bg means no visible loss, much cheaper on phones */
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  border: 1px solid rgba(255, 243, 220, 0.09);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- keyframes ---------- */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translateY(-14px) rotate(calc(var(--r, 0deg) + 4deg));
+  }
+}
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes slide-left {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes confetti {
+  0% {
+    transform: translateY(-20px) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105vh) rotate(720deg);
+    opacity: 0.9;
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.anim-marquee {
+  animation: marquee 38s linear infinite;
+}
+.anim-float {
+  animation: float 6s ease-in-out infinite;
+}
+.anim-spin-slow {
+  animation: spin-slow 22s linear infinite;
+}
+.anim-pop {
+  animation: pop 0.35s ease-out;
+}
+.anim-rise {
+  animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.anim-sheet {
+  animation: sheet-up 0.38s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.anim-fade {
+  animation: fade 0.25s ease-out both;
+}
+/* closing state: the drawer plays its entrance in reverse before unmounting */
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes sheet-down { to { transform: translateY(100%); } }
+@keyframes slide-right { to { transform: translateX(100%); } }
+.is-closing.anim-fade { animation: fade-out 0.22s ease-in both; }
+.is-closing.anim-sheet { animation: sheet-down 0.24s cubic-bezier(0.4, 0, 1, 1) both; }
+@media (min-width: 768px) {
+  .is-closing.anim-sheet { animation-name: slide-right; }
+}
+@media (min-width: 768px) {
+  .anim-sheet {
+    animation-name: slide-left;
+  }
+}
+
+/* shiny gold CTA */
+.btn-gold {
+  background: linear-gradient(110deg, var(--color-gold-deep), var(--color-gold), var(--color-gold-hi), var(--color-gold), var(--color-gold-deep));
+  background-size: 200% 100%;
+  color: var(--color-ink);
+  transition: transform 0.2s, box-shadow 0.3s;
+  box-shadow: 0 10px 30px -10px rgba(242, 184, 75, 0.6);
+}
+/* hover lift only on real hover devices, so it never gets "stuck" after a tap */
+@media (hover: hover) {
+  .btn-gold:hover {
+    animation: shimmer 1.6s linear infinite;
+    transform: translateY(-2px);
+    box-shadow: 0 16px 40px -10px rgba(242, 184, 75, 0.8);
+  }
+}
+.btn-gold:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* form controls inside the cart drawer */
+.input {
+  width: 100%;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 243, 220, 0.14);
+  background: rgba(255, 243, 220, 0.04);
+  padding: 0.8rem 1rem;
+  font-size: 1rem; /* 16px+ stops iOS zooming on focus */
+  color: var(--color-cream);
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.input::placeholder {
+  color: rgba(255, 243, 220, 0.35);
+}
+.input:focus {
+  outline: none;
+  border-color: var(--color-gold);
+  background: rgba(242, 184, 75, 0.06);
+  box-shadow: 0 0 0 3px rgba(242, 184, 75, 0.18);
+}
+.input[aria-invalid="true"] {
+  border-color: var(--color-ember);
+}
+
+/* GSAP scroll-reveal start state (class added by <Motion/> only when JS runs) */
+.js-motion [data-armed] {
+  opacity: 0;
+}
+/* when the 3D scene is running, the emoji sticker fallbacks step aside */
+.has-3d .sticker {
+  display: none;
 }
